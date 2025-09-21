@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-概念漂移验证脚本
+Concept drift validation script
 验证生成的数据是否真的包含概念漂移
 """
 
@@ -21,15 +21,15 @@ def validate_drift_detection(csv_path, drift_type, window_size=100):
     验证概念漂移是否被成功注入
     通过分析数据分布和分类器性能变化来检测漂移
     """
-    print(f"📊 验证 {drift_type} 漂移数据: {os.path.basename(csv_path)}")
+    print(f"📊 Validate {drift_type} drift data: {os.path.basename(csv_path)}")
     
     # 读取数据
     df = pd.read_csv(csv_path)
     X = df.iloc[:, :-1].values
     y = df.iloc[:, -1].values
     
-    print(f"   数据集形状: {X.shape}")
-    print(f"   类别数: {len(np.unique(y))}")
+    print(f"   Dataset shape: {X.shape}")
+    print(f"   Number of classes: {len(np.unique(y))}")
     
     # 计算滑动窗口的统计信息
     n_samples = len(X)
@@ -81,12 +81,12 @@ def validate_drift_detection(csv_path, drift_type, window_size=100):
         window_labels.append(label_dist)
     
     # 分析结果
-    print(f"   分析了 {n_windows} 个窗口")
-    print(f"   平均特征均值变化: {np.std(window_means):.4f}")
-    print(f"   平均特征标准差变化: {np.std(window_stds):.4f}")
-    print(f"   准确率变化: {np.std(window_accuracies):.4f}")
-    print(f"   最低准确率: {np.min(window_accuracies):.4f}")
-    print(f"   最高准确率: {np.max(window_accuracies):.4f}")
+    print(f"   Analyzed {n_windows} windows")
+    print(f"   Average feature mean change: {np.std(window_means):.4f}")
+    print(f"   Average feature std change: {np.std(window_stds):.4f}")
+    print(f"   Accuracy change: {np.std(window_accuracies):.4f}")
+    print(f"   Lowest accuracy: {np.min(window_accuracies):.4f}")
+    print(f"   Highest accuracy: {np.max(window_accuracies):.4f}")
     
     # 检测漂移点
     drift_detected = False
@@ -97,7 +97,7 @@ def validate_drift_detection(csv_path, drift_type, window_size=100):
         
         if len(significant_drops) > 0:
             drift_detected = True
-            print(f"   🔍 检测到漂移点: 窗口 {significant_drops}")
+            print(f"   🔍 Detected drift point: window {significant_drops}")
     
     # 特征变化检测
     if len(window_means) > 2:
@@ -106,12 +106,12 @@ def validate_drift_detection(csv_path, drift_type, window_size=100):
         
         if len(significant_mean_changes) > 0:
             drift_detected = True
-            print(f"   🔍 检测到特征分布变化: 窗口 {significant_mean_changes}")
+            print(f"   🔍 Detected feature distribution change: window {significant_mean_changes}")
     
     if drift_detected:
-        print(f"   ✅ 成功检测到概念漂移！")
+        print(f"   ✅ Successfully detected concept drift!")
     else:
-        print(f"   ⚠️  未检测到明显的概念漂移")
+        print(f"   ⚠️  No obvious concept drift detected")
     
     return {
         'drift_type': drift_type,
@@ -122,32 +122,30 @@ def validate_drift_detection(csv_path, drift_type, window_size=100):
         'n_windows': n_windows
     }
 
-def compare_with_original(original_dataset='Waveform', n_samples=3000):
+def compare_with_original(original_dataset='Waveform', n_samples=3000, drift_files=[]):
     """
     与原始数据集进行比较
     """
-    print(f"\n🔄 与原始 {original_dataset} 数据集比较...")
+    print(f"\n🔄 Compare with original {original_dataset} dataset...")
     
     # 生成原始数据
-    from skmultiflow.data import WaveformGenerator
-    original_stream = WaveformGenerator(random_state=42)
+    from skmultiflow.data import SEAGenerator
+    original_stream = SEAGenerator(random_state=42)
     X_original, y_original = original_stream.next_sample(n_samples)
     
     # 计算原始数据的统计信息
     original_mean = np.mean(X_original.flatten())
     original_std = np.std(X_original.flatten())
     
-    print(f"   原始数据 - 均值: {original_mean:.4f}, 标准差: {original_std:.4f}")
+    print(f"   Original data - mean: {original_mean:.4f}, std: {original_std:.4f}")
     
     # 比较漂移数据
-    drift_files = [
-        'Waveform_sudden_severity0.3_pos0.5_width0.1.csv',
-        'Waveform_gradual_severity0.5_pos0.5_width0.2.csv',
-        'Waveform_incremental_severity0.4_pos0.3_width0.1.csv',
-        'Waveform_recurring_severity0.3_pos0.5_width0.1.csv'
-    ]
-    
-    for filename in drift_files:
+    if len(drift_files) <= 0:
+        print(f"   No drift files provided")
+        return
+
+    for filename, drift_type in drift_files:
+        print(f"   Compare with {filename}...")
         filepath = os.path.join('drift_datasets', filename)
         if os.path.exists(filepath):
             df = pd.read_csv(filepath)
@@ -156,20 +154,21 @@ def compare_with_original(original_dataset='Waveform', n_samples=3000):
             drift_mean = np.mean(X_drift.flatten())
             drift_std = np.std(X_drift.flatten())
             
-            print(f"   {filename.split('_')[1]:12} - 均值: {drift_mean:.4f}, 标准差: {drift_std:.4f}")
-            print(f"   {'':12}   均值差异: {abs(drift_mean - original_mean):.4f}, 标准差差异: {abs(drift_std - original_std):.4f}")
+            print(f"   {filename.split('_')[1]:12} - mean: {drift_mean:.4f}, std: {drift_std:.4f}")
+            print(f"   {'':12}   mean difference: {abs(drift_mean - original_mean):.4f}, std difference: {abs(drift_std - original_std):.4f}")
 
 def main():
-    """主验证函数"""
-    print("🔍 概念漂移验证工具")
+    """Main validation function"""
+    print("🔍 Concept drift validation tool")
     print("=" * 50)
     
-    # 验证所有生成的漂移数据
-    drift_files = [
-        ('Waveform_sudden_severity0.3_pos0.5_width0.1.csv', 'sudden'),
-        ('Waveform_gradual_severity0.5_pos0.5_width0.2.csv', 'gradual'),
-        ('Waveform_incremental_severity0.4_pos0.3_width0.1.csv', 'incremental'),
-        ('Waveform_recurring_severity0.3_pos0.5_width0.1.csv', 'recurring')
+    # Validate all generated drift data
+    # choose your drift files here such as:
+    drift_files = [ 
+    ('SEA_sudden_severity0.3_pos0.5_width0.1.csv', 'sudden'),
+    ('SEA_gradual_severity0.3_pos0.5_width0.2.csv', 'gradual'),
+    ('SEA_incremental_severity0.3_pos0.5_width0.1.csv', 'incremental'),
+    ('SEA_recurring_severity0.3_pos0.5_width0.1.csv', 'recurring')
     ]
     
     results = []
@@ -181,26 +180,27 @@ def main():
             results.append(result)
             print()
     
-    # 与原始数据比较
-    compare_with_original()
+    # Compare with original data
+    # choose your datasets here
+    compare_with_original('SEA', 3000, drift_files)
     
-    # 总结报告
-    print(f"\n🎉 验证总结:")
+    # Summary report
+    print(f"\n🎉 Validation summary:")
     successful_detections = sum(1 for r in results if r['drift_detected'])
     total_tests = len(results)
     
-    print(f"   成功检测到漂移: {successful_detections}/{total_tests}")
+    print(f"    Successfully detected drift: {successful_detections}/{total_tests}")
     
     for result in results:
-        status = "✅ 检测到" if result['drift_detected'] else "❌ 未检测到"
+        status = "✅ Detected" if result['drift_detected'] else "❌ Not detected"
         print(f"   {result['drift_type']:12} | {status}")
     
     if successful_detections == total_tests:
-        print("\n🏆 所有漂移都被成功检测到！漂移注入工具工作正常。")
+        print("\n🏆 All drifts were successfully detected! Drift injection tool is working properly.")
     elif successful_detections > 0:
-        print(f"\n⚠️  部分漂移被检测到。可能需要调整漂移参数。")
+        print(f"\n⚠️  Some drifts were detected. It may need to adjust the drift parameters.")
     else:
-        print(f"\n❌ 未检测到任何漂移。请检查漂移注入逻辑。")
+        print(f"\n❌ No drifts were detected. Please check the drift injection logic.")
 
 if __name__ == "__main__":
     main() 

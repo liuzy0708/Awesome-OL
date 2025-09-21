@@ -8,8 +8,7 @@
 """
 
 import os
-from .utils.drift_utils import DriftInjectionUtil
-
+from utils.drift_utils import DriftInjectionUtil
 
 def demo_basic():
     """基本演示：使用预定义配置"""
@@ -122,37 +121,37 @@ def interactive_demo(choice):
 
 
 def main():
-    """主函数"""
-    print("🌟 概念漂移注入工具")
+    """Main function"""
+    print("🌟 Concept Drift Injection Tool")
     print("=" * 50)
 
-    # 运行所有演示
+    # Run all demonstrations
     try:
-        # 1. 基本演示
-        # demo_basic()
+        # 1. Basic demonstration
+        demo_basic()
 
-        # 2. 自定义演示
+        # 2. Custom demonstration
         # demo_custom()
 
-        # 3. 批量演示
-        demo_batch()
+        # # 3. Batch demonstration
+        # demo_batch()
 
-        print("\n✨ 所有演示完成！")
+        print("\n✨ All demonstrations completed!")
 
     except Exception as e:
-        print(f"❌ 演示过程中出现错误: {str(e)}")
+        print(f"❌ Error occurred during demonstration: {str(e)}")
 
-    # 使用说明
-    print("\n📝 使用说明:")
-    print("   1. 运行 main() 查看所有演示")
-    print("   2. 运行 demo_basic() 查看基本演示")
-    print("   3. 运行 demo_custom() 查看自定义演示")
-    print("   4. 运行 demo_batch() 查看批量演示")
-    print("   5. 运行 interactive_demo() 进入交互模式")
+    # Instructions
+    print("\n📝 Instructions:")
+    print("   1. Run main() to view all demonstrations")
+    print("   2. Run demo_basic() to view basic demonstrations")
+    print("   3. Run demo_custom() to view custom demonstrations")
+    print("   4. Run demo_batch() to view batch demonstrations")
+    print("   5. Run interactive_demo() in interactive mode") 
 
 
 if __name__ == "__main__":
-    # 可以选择运行所有演示或交互模式
+    # You can choose to run all demonstrations or interactive mode
     import sys
 
     if len(sys.argv) > 1 and sys.argv[1] == "interactive":

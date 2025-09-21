@@ -59,8 +59,9 @@ class SuddenDriftManager(BaseDriftManager):
             # 应用特征空间漂移
             X_drifted = self._apply_feature_drift(X)
             # 应用标签漂移
-            y_drifted = self._apply_label_drift(y)
-            return X_drifted, y_drifted
+            # y_drifted = self._apply_label_drift(y)
+            #
+            return X_drifted, y
         
         return X, y
     
@@ -151,8 +152,8 @@ class GradualDriftManager(BaseDriftManager):
             
             # 应用漂移
             X_drifted = self._apply_gradual_feature_drift(X, current_severity)
-            y_drifted = self._apply_gradual_label_drift(y, current_severity)
-            return X_drifted, y_drifted
+            # y_drifted = self._apply_gradual_label_drift(y, current_severity)
+            return X_drifted, y
         
         return X, y
     
@@ -242,8 +243,8 @@ class IncrementalDriftManager(BaseDriftManager):
             
             # 应用漂移
             X_drifted = self._apply_incremental_feature_drift(X, self.accumulated_drift)
-            y_drifted = self._apply_incremental_label_drift(y, self.accumulated_drift)
-            return X_drifted, y_drifted
+            # y_drifted = self._apply_incremental_label_drift(y, self.accumulated_drift)
+            return X_drifted, y
         
         return X, y
     
@@ -334,8 +335,8 @@ class RecurringDriftManager(BaseDriftManager):
         if current_cycle == 1:
             # 应用漂移
             X_drifted = self._apply_recurring_feature_drift(X)
-            y_drifted = self._apply_recurring_label_drift(y)
-            return X_drifted, y_drifted
+            # y_drifted = self._apply_recurring_label_drift(y)
+            return X_drifted, y
         
         return X, y
     
@@ -442,7 +443,7 @@ class ConceptDriftInjector:
         X_final = np.vstack(X_all)
         y_final = np.hstack(y_all)
         
-        # 创建DataFrame
+        # Create DataFrame
         df = pd.DataFrame(X_final)
         df['label'] = y_final
         
@@ -455,7 +456,7 @@ class ConceptDriftInjector:
     
     def inject_drift_to_dataset(self, dataset_name, total_samples, save_path=None):
         """向数据集注入概念漂移"""
-        # 加载数据集
+        # Load dataset
         if dataset_name in ["Waveform", "SEA", "Hyperplane"]:
             # 使用skmultiflow生成器
             if dataset_name == "Waveform":
@@ -465,7 +466,7 @@ class ConceptDriftInjector:
             elif dataset_name == "Hyperplane":
                 stream = HyperplaneGenerator(random_state=self.drift_manager.random_seed)
         else:
-            # 从文件加载
+            # Load from file
             data_path = f'./datasets/{dataset_name}.csv'
             if os.path.exists(data_path):
                 data = pd.read_csv(data_path)
@@ -476,7 +477,7 @@ class ConceptDriftInjector:
             else:
                 raise FileNotFoundError(f"The dataset file {data_path} does not exist")
         
-        # 注入漂移
+        # Inject drift
         return self.inject_drift_to_stream(stream, total_samples, save_path)
 
 
@@ -501,11 +502,11 @@ def create_drift_manager(drift_type, drift_severity=0.5, drift_position=0.5,
 
 def main():
     """主函数，演示概念漂移注入"""
-    print("=== 概念漂移注入演示 ===")
+    print("=== Concept Drift Injection Demonstration ===")
     
     # 配置参数
-    dataset_name = "Waveform"  # 可选: Waveform, SEA, Hyperplane, covtype, electricity等
-    total_samples = 5000
+    dataset_name = "SEA"  # Optional: Waveform, SEA, Hyperplane, covtype, electricity etc.
+    total_samples = 50000
     chunk_size = 100
     random_seed = 42
     
@@ -514,16 +515,16 @@ def main():
     if not os.path.exists(save_dir):
         os.makedirs(save_dir)
     
-    # 测试不同类型的漂移
+    # Test different types of drift
     drift_configs = [
         {'drift_type': 'sudden', 'drift_severity': 0.3, 'drift_position': 0.5},
-        {'drift_type': 'gradual', 'drift_severity': 0.5, 'drift_position': 0.5, 'drift_width': 0.2},
-        {'drift_type': 'incremental', 'drift_severity': 0.4, 'drift_position': 0.3},
+        {'drift_type': 'gradual', 'drift_severity': 0.3, 'drift_position': 0.5, 'drift_width': 0.2},
+        {'drift_type': 'incremental', 'drift_severity': 0.3, 'drift_position': 0.5},
         {'drift_type': 'recurring', 'drift_severity': 0.3, 'drift_position': 0.5, 'n_cycles': 4}
     ]
     
     for config in drift_configs:
-        print(f"\n--- 测试 {config['drift_type']} 漂移 ---")
+        print(f"\n--- Testing {config['drift_type']} drift ---")
         
         # 创建漂移管理器
         drift_manager = create_drift_manager(
@@ -535,18 +536,18 @@ def main():
             random_seed=random_seed
         )
         
-        # 创建漂移注入器
+        # Create drift injector
         injector = ConceptDriftInjector(drift_manager, chunk_size)
         
-        # 生成文件名
+        # Generate filename
         filename = drift_manager.get_drift_filename(dataset_name)
         save_path = os.path.join(save_dir, filename)
         
-        # 注入漂移并保存
+        # Inject drift and save
         df = injector.inject_drift_to_dataset(dataset_name, total_samples, save_path)
         
-        print(f"数据集形状: {df.shape}")
-        print(f"保存路径: {save_path}")
+        print(f"Dataset shape: {df.shape}")
+        print(f"Drift data has been saved to: {save_path}")
 
 
 if __name__ == "__main__":

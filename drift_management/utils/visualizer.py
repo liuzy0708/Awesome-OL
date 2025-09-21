@@ -80,11 +80,23 @@ class ConceptDriftVisualizer:
                 dataset_name = parts[0]
                 drift_type = parts[1]
                 
-                if drift_type in self.drift_types:
+                # 提取 severity 和 width 值
+                severity = next((p.replace('severity', '') for p in parts if p.startswith('severity')), None)
+                width = next((p.replace('width', '') for p in parts if p.startswith('width')), None)
+                
+                if drift_type in self.drift_types and severity and width:
+                    # 确保 severity 和 width 都是字符串类型
+                    severity = str(severity)
+                    width = str(width)
+                    
                     if dataset_name not in datasets:
-                        datasets[dataset_name] = []
+                        datasets[dataset_name] = {}
                     if drift_type not in datasets[dataset_name]:
-                        datasets[dataset_name].append(drift_type)
+                        datasets[dataset_name][drift_type] = {}
+                    if severity not in datasets[dataset_name][drift_type]:
+                        datasets[dataset_name][drift_type][severity] = []
+                    if width not in datasets[dataset_name][drift_type][severity]:
+                        datasets[dataset_name][drift_type][severity].append(width)
         
         return datasets
     
@@ -234,9 +246,25 @@ class ConceptDriftVisualizer:
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
         plt.show()
     
-    def plot_detailed_analysis(self, dataset_name, drift_type, save_path=None):
+    def plot_detailed_analysis(self, dataset_name, drift_type, save_path=None, severity=None, width=None):
         """Detailed analysis of a specific drift type"""
-        filename = self.get_filename_pattern(dataset_name, drift_type)
+        # 构建文件名
+        if severity and width:
+            filename = f"{dataset_name}_{drift_type}_severity{severity}_pos0.5_width{width}.csv"
+        elif severity:
+            # 从数据集信息中获取对应的 width（向后兼容）
+            datasets = self.list_available_datasets()
+            if (dataset_name in datasets and 
+                drift_type in datasets[dataset_name] and 
+                severity in datasets[dataset_name][drift_type]):
+                width = datasets[dataset_name][drift_type][severity][0]  # 使用第一个可用的 width
+                filename = f"{dataset_name}_{drift_type}_severity{severity}_pos0.5_width{width}.csv"
+            else:
+                print(f"No matching dataset found for {dataset_name} - {drift_type} (severity {severity})")
+                return
+        else:
+            filename = self.get_filename_pattern(dataset_name, drift_type)
+            
         if not filename:
             print(f"Unsupported drift type: {drift_type}")
             return
@@ -413,29 +441,47 @@ Changes:
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
         plt.show()
     
-    def generate_all_visualizations(self, dataset_name="Waveform", output_dir='./drift_visualizations'):
+    def generate_all_visualizations(self, dataset_name="Waveform", output_dir='./drift_visualizations', drift_type=None, severity=None):
         """Generate all visualization charts"""
         os.makedirs(output_dir, exist_ok=True)
         
-        print("🎨 Generating concept drift visualizations...")
-        
-        # 1. Overview comparison
-        print("📊 Generating overview comparison...")
-        self.plot_overview_comparison(
-            dataset_name, save_path=os.path.join(output_dir, 'overview_comparison.png')
-        )
-        
-        # 2. Detailed analysis for each drift type
-        for drift_type in self.drift_types:
-            filename = self.get_filename_pattern(dataset_name, drift_type)
-            if filename and os.path.exists(os.path.join(self.data_dir, filename)):
-                print(f"📈 Generating detailed analysis for {drift_type}...")
+        if drift_type and severity:
+            # 生成特定漂移类型和严重程度的可视化
+            print(f"📈 Generating detailed analysis for {drift_type} with severity {severity}...")
+            # 从数据集信息中获取对应的 width
+            datasets = self.list_available_datasets()
+            if (dataset_name in datasets and 
+                drift_type in datasets[dataset_name] and 
+                severity in datasets[dataset_name][drift_type]):
+                width = datasets[dataset_name][drift_type][severity]
+                save_path = os.path.join(output_dir, f'detailed_{dataset_name}_{drift_type}_severity{severity}_width{width}.png')
                 self.plot_detailed_analysis(
-                    dataset_name, drift_type, 
-                    save_path=os.path.join(output_dir, f'detailed_{drift_type}.png')
+                    dataset_name, 
+                    drift_type, 
+                    save_path=save_path,
+                    severity=severity
                 )
+        else:
+            # 生成所有可视化
+            print("🎨 Generating concept drift visualizations...")
+            
+            # 1. Overview comparison
+            print("📊 Generating overview comparison...")
+            self.plot_overview_comparison(
+                dataset_name, save_path=os.path.join(output_dir, 'overview_comparison.png')
+            )
+            
+            # 2. Detailed analysis for each drift type
+            for drift_type in self.drift_types:
+                filename = self.get_filename_pattern(dataset_name, drift_type)
+                if filename and os.path.exists(os.path.join(self.data_dir, filename)):
+                    print(f"📈 Generating detailed analysis for {drift_type}...")
+                    self.plot_detailed_analysis(
+                        dataset_name, drift_type, 
+                        save_path=os.path.join(output_dir, f'detailed_{drift_type}.png')
+                    )
         
-        print(f"✅ All visualizations saved to: {output_dir}")
+        print(f"✅ Visualizations saved to: {output_dir}")
     
     def print_available_datasets(self):
         """Print available datasets and their drift types"""
@@ -448,8 +494,10 @@ Changes:
         
         print("\n📋 Available Datasets and Drift Types:")
         print("=" * 50)
-        for dataset, drifts in datasets.items():
+        for dataset, drift_types in datasets.items():
             print(f"\n📊 {dataset}:")
-            for drift in drifts:
-                filename = self.get_filename_pattern(dataset, drift)
-                print(f"   ✓ {drift:12} - {filename}") 
+            for drift_type, severity_info in drift_types.items():
+                print(f"   ✓ {drift_type:12}")
+                for severity, width in severity_info.items():
+                    filename = f"{dataset}_{drift_type}_severity{severity}_pos0.5_width{width}.csv"
+                    print(f"     └─ {filename}")
