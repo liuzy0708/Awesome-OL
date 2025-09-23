@@ -8,7 +8,10 @@ Provides core functionality for injecting concept drift
 import numpy as np
 import pandas as pd
 import os
-from .concept_drift_injection import create_drift_manager, ConceptDriftInjector
+import sys
+import os
+sys.path.append(os.path.dirname(__file__))
+from concept_drift_injection import create_drift_manager, ConceptDriftInjector
 
 
 class DriftInjectionUtil:
@@ -27,7 +30,7 @@ class DriftInjectionUtil:
         """Ensure save directory exists"""
         if not os.path.exists(self.save_dir):
             os.makedirs(self.save_dir)
-            print(f"📁 Created directory: {self.save_dir}")
+            print(f"Created directory: {self.save_dir}")
 
     def inject_single_drift(self, dataset_name, drift_type, drift_severity=0.5,
                             drift_position=0.5, drift_width=0.1, n_cycles=3,
@@ -48,7 +51,7 @@ class DriftInjectionUtil:
         Returns:
             tuple: (DataFrame, save path)
         """
-        print(f"🎯 Injecting {drift_type} drift to {dataset_name}")
+        print(f"Injecting {drift_type} drift to {dataset_name}")
 
         # Create drift manager
         drift_manager = create_drift_manager(
@@ -70,8 +73,8 @@ class DriftInjectionUtil:
         # Inject drift and save
         df = injector.inject_drift_to_dataset(dataset_name, total_samples, save_path)
 
-        print(f"   ✅ Completed! Dataset shape: {df.shape}")
-        print(f"   📄 Saved to: {filename}")
+        print(f"    Completed! Dataset shape: {df.shape}")
+        print(f"    Saved to: {filename}")
 
         return df, save_path
 
@@ -89,7 +92,7 @@ class DriftInjectionUtil:
         Returns:
             list: List of processing results
         """
-        print(f"🚀 Batch injecting concept drifts")
+        print(f"Batch injecting concept drifts")
         print(f"   Datasets: {len(dataset_names)}, Configurations: {len(drift_configs)}")
         print(f"   Total tasks: {len(dataset_names) * len(drift_configs)}")
 
@@ -100,7 +103,7 @@ class DriftInjectionUtil:
         for dataset_name in dataset_names:
             for config in drift_configs:
                 task_num += 1
-                print(f"\n📋 [{task_num}/{total_tasks}] {dataset_name} + {config['drift_type']}")
+                print(f"\n[{task_num}/{total_tasks}] {dataset_name} + {config['drift_type']}")
 
                 try:
                     df, save_path = self.inject_single_drift(
@@ -125,7 +128,7 @@ class DriftInjectionUtil:
                     })
 
                 except Exception as e:
-                    print(f"   ❌ Failed: {str(e)}")
+                    print(f"    Failed: {str(e)}")
                     results.append({
                         'dataset': dataset_name,
                         'drift_type': config['drift_type'],
@@ -139,7 +142,7 @@ class DriftInjectionUtil:
         # Show summary
         successful = sum(1 for r in results if r['status'] == 'success')
         failed = sum(1 for r in results if r['status'] == 'failed')
-        print(f"\n🎉 Batch processing complete! Success: {successful}, Failed: {failed}")
+        print(f"\nBatch processing complete! Success: {successful}, Failed: {failed}")
 
         return results
 
@@ -184,10 +187,10 @@ class DriftInjectionUtil:
         Args:
             results: List of processing results
         """
-        print(f"\n📊 Results Summary:")
+        print(f"\nResults Summary:")
         print("-" * 60)
         for result in results:
-            status_icon = "✅" if result['status'] == 'success' else "❌"
+            status_icon = "Success" if result['status'] == 'success' else "Failed"
             if result['status'] == 'success':
                 print(
                     f"{status_icon} {result['dataset']:12} | {result['drift_type']:12} | {str(result['shape']):12} | {result['filename']}")

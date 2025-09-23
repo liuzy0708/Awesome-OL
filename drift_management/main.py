@@ -1,36 +1,36 @@
 # !/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-概念漂移注入主程序
-使用方法：
-1. 直接运行脚本查看演示
-2. 导入模块并自定义参数
+concept drift injection main program
+usage:
+1. run script to view demonstration
+2. import module and custom parameters
 """
 
 import os
 from utils.drift_utils import DriftInjectionUtil
 
 def demo_basic():
-    """基本演示：使用预定义配置"""
-    print("🌊 Basic demonstration: predefined drift configuration")
+    """basic demonstration: predefined drift configuration"""
+    print("Basic demonstration: predefined drift configuration")
     print("=" * 50)
 
-    # 初始化工具类
+    # initialize tool class
     util = DriftInjectionUtil()
 
-    # 获取预定义配置
+    # get predefined configurations
     configs = util.get_predefined_configs()
 
-    # 演示参数
+    # demonstration parameters
     dataset_name = "SEA"
     total_samples = 100000
     chunk_size = 1
     random_seed = 42
 
-    # 处理每种漂移类型
+    # process each drift type
     results = []
     for i, config in enumerate(configs, 1):
-        print(f"\n🔄 [{i}/{len(configs)}] {config['description']}")
+        print(f"\n[{i}/{len(configs)}] {config['description']}")
 
         df, save_path = util.inject_single_drift(
             dataset_name=dataset_name,
@@ -53,20 +53,20 @@ def demo_basic():
             'status': 'success'
         })
 
-    # 显示结果摘要
+    # show results summary
     util.print_results_summary(results)
     return results
 
 
 def demo_custom(dataset_name="SEA", drift_type="sudden", drift_severity=0.8, drift_position=0.4, total_samples=100000, chunk_size=50, random_seed=123):
-    """自定义演示：用户指定参数"""
-    print("\n🎯 Custom presentation: user specified parameters")
+    """custom demonstration: user specified parameters"""
+    print("\nCustom presentation: user specified parameters")
     print("=" * 50)
 
-    # 初始化工具类
+    # initialize tool class
     util = DriftInjectionUtil()
 
-    # 自定义参数
+    # user specified parameters
     df, save_path = util.inject_single_drift(
         dataset_name=dataset_name,
         drift_type=drift_type,
@@ -77,19 +77,19 @@ def demo_custom(dataset_name="SEA", drift_type="sudden", drift_severity=0.8, dri
         random_seed=random_seed
     )
 
-    print(f"✨ Custom Demo Complete！")
+    print(f"Custom Demo Complete！")
     return df, save_path
 
 
 def demo_batch(dataset_names=None, drift_configs=None, total_samples=500000, chunk_size=1, random_seed=456):
-    """批量演示：多个数据集和配置"""
-    print("\n🚀 Batch Demo: Multiple Datasets and Configurations")
+    """batch demonstration: multiple datasets and configurations"""
+    print("\nBatch Demo: Multiple Datasets and Configurations")
     print("=" * 50)
 
-    # 初始化工具类
+    # initialize tool class
     util = DriftInjectionUtil()
 
-    # 批量处理
+    # batch processing
     results = util.batch_inject_drift(
         dataset_names=dataset_names,
         drift_configs=drift_configs,
@@ -98,14 +98,14 @@ def demo_batch(dataset_names=None, drift_configs=None, total_samples=500000, chu
         random_seed=random_seed
     )
 
-    # 显示结果摘要
+    # show results summary
     util.print_results_summary(results)
     return results
 
 
 def interactive_demo(choice):
-    """交互式演示：让用户选择操作"""
-    print("\n🎮 Interactive presentation")
+    """interactive presentation"""
+    print("\nInteractive presentation")
     print("=" * 50)
 
     if choice == 1:
@@ -115,34 +115,34 @@ def interactive_demo(choice):
     elif choice == 3:
         demo_batch()
     elif choice == 0:
-        print("👋 Bye！")
+        print("Over!")
     else:
-        print("❌ Invalid selection, please re-enter")
+        print("Invalid selection, please re-enter")
 
 
 def main():
-    """Main function"""
-    print("🌟 Concept Drift Injection Tool")
+    """main function"""
+    print("Concept Drift Injection Tool")
     print("=" * 50)
 
-    # Run all demonstrations
+    # run all demonstrations
     try:
-        # 1. Basic demonstration
+        # 1. basic demonstration
         demo_basic()
 
-        # 2. Custom demonstration
+        # 2. custom demonstration
         # demo_custom()
 
-        # # 3. Batch demonstration
+        # # 3. batch demonstration
         # demo_batch()
 
-        print("\n✨ All demonstrations completed!")
+        print("\nAll demonstrations completed!")
 
     except Exception as e:
-        print(f"❌ Error occurred during demonstration: {str(e)}")
+        print(f"Error occurred during demonstration: {str(e)}")
 
-    # Instructions
-    print("\n📝 Instructions:")
+    # instructions
+    print("\nInstructions:")
     print("   1. Run main() to view all demonstrations")
     print("   2. Run demo_basic() to view basic demonstrations")
     print("   3. Run demo_custom() to view custom demonstrations")
@@ -151,7 +151,7 @@ def main():
 
 
 if __name__ == "__main__":
-    # You can choose to run all demonstrations or interactive mode
+    # you can choose to run all demonstrations or interactive mode
     import sys
 
     if len(sys.argv) > 1 and sys.argv[1] == "interactive":

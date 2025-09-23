@@ -501,37 +501,37 @@ def create_drift_manager(drift_type, drift_severity=0.5, drift_position=0.5,
 
 
 def main():
-    """主函数，演示概念漂移注入"""
+    """main function, demonstrate concept drift injection"""
     print("=== Concept Drift Injection Demonstration ===")
     
-    # 配置参数
+    # configure parameters
     dataset_name = "SEA"  # Optional: Waveform, SEA, Hyperplane, covtype, electricity etc.
     total_samples = 50000
     chunk_size = 100
     random_seed = 42
     
-    # 创建保存目录
+    # create save directory
     save_dir = "./drift_datasets"
     if not os.path.exists(save_dir):
         os.makedirs(save_dir)
     
     # Test different types of drift
     drift_configs = [
-        {'drift_type': 'sudden', 'drift_severity': 0.3, 'drift_position': 0.5},
-        {'drift_type': 'gradual', 'drift_severity': 0.3, 'drift_position': 0.5, 'drift_width': 0.2},
-        {'drift_type': 'incremental', 'drift_severity': 0.3, 'drift_position': 0.5},
-        {'drift_type': 'recurring', 'drift_severity': 0.3, 'drift_position': 0.5, 'n_cycles': 4}
+        {'drift_type': 'sudden', 'drift_severity': 0.9, 'drift_position': 0.5, 'drift_width': 0.1},
+        {'drift_type': 'gradual', 'drift_severity': 0.9, 'drift_position': 0.5, 'drift_width': 0.2},
+        {'drift_type': 'incremental', 'drift_severity': 0.9, 'drift_position': 0.5, 'drift_width': 0.1},
+        {'drift_type': 'recurring', 'drift_severity': 0.9, 'drift_position': 0.5, 'n_cycles': 4}
     ]
     
     for config in drift_configs:
         print(f"\n--- Testing {config['drift_type']} drift ---")
         
-        # 创建漂移管理器
+        # create drift manager
         drift_manager = create_drift_manager(
             drift_type=config['drift_type'],
             drift_severity=config['drift_severity'],
             drift_position=config['drift_position'],
-            drift_width=config.get('drift_width', 0.1),
+            drift_width=config['drift_width'],
             n_cycles=config.get('n_cycles', 3),
             random_seed=random_seed
         )
@@ -547,7 +547,7 @@ def main():
         df = injector.inject_drift_to_dataset(dataset_name, total_samples, save_path)
         
         print(f"Dataset shape: {df.shape}")
-        print(f"Drift data has been saved to: {save_path}")
+        # print(f"Drift data has been saved to: {save_path}")
 
 
 if __name__ == "__main__":
