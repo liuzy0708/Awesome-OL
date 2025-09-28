@@ -208,7 +208,7 @@ class OSSBLS:
         else:
             C_at = np.zeros((len(X_at), len(X_at)))
 
-        U_ts = A_at.T * C_at
+        U_ts = np.dot(A_at.T, C_at)
         V_ts = A_at
         U_tu = self._gamma * (A_at - S_at.dot(self.K)).T
         V_tu = A_at - S_at.dot(self.K)
