@@ -225,6 +225,8 @@ Datasets are stored as `.csv` files in the `datasets` folder. Each file contains
 
 You can select any `.csv` file as your test dataset.
 
+[`datasets/Jiaolong_DSMS_V2.csv`](./datasets/Jiaolong_DSMS_V2.csv) contains **[Jiaolong DSMS V2-Original](https://github.com/THUFDD/JiaolongDSMS_datasets#choosing-a-v2-file)** and preserves the original sample order.
+
 ---
 
 ### 📈 Visualization 📉
